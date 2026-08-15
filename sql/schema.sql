@@ -8,7 +8,7 @@ CREATE TABLE assets (
 );
 
 CREATE TABLE market_data (
-    asset_id int NOT NULL REFERENCES assets(assed_id),
+    asset_id int NOT NULL REFERENCES assets(asset_id),
     timestamp timestamp NOT NULL,
     open real,
     high real,
