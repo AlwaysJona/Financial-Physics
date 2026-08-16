@@ -8,13 +8,14 @@ CREATE TABLE assets (
 );
 
 CREATE TABLE market_data (
+    -- creates link between the two tables
     asset_id int NOT NULL REFERENCES assets(asset_id),
-    timestamp timestamp NOT NULL,
+    timestamp DATE NOT NULL,
     open real,
     high real,
     low real,
     close real,
     volume BIGINT,
-
-    PRIMARY KEY (asset_id, timestamp)
+    -- this combination is unique
+    PRIMARY KEY (asset_id, timestamp) 
 );
