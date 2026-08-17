@@ -4,20 +4,13 @@ import pandas as pd
 start = "2020-01-01"
 end = "2026-01-01"
 
-tickers = ["MSFT", "AAPL", "GOOGL"]
+tickers = ["MSFT", "AAPL", "GOOGL", "^GSPC"]
 
 asset_ids = {ticker : i+1 for i, ticker in enumerate(tickers)}
 
-ticker1 = "MSFT"
-ticker = yf.Ticker("MSFT")
-#print(f"{ticker.get_fast_info()}")
+data = yf.download(tickers, interval = "1d", start=start, end=end)
 
-ticker2 = "AAPL"
-ticker3 = "GOOGL"
-
-data = yf.download(ticker1, interval = "1d", start=start, end=end)
-
-#print(f"Head \n{data.head()}")
+print(f"Head \n{data.head()}")
 #print(f"Tail \n{data.tail()}")
 #print(f"Shape \n{data.shape}")
 #print(f"Columns \n{data.columns}")
@@ -35,26 +28,40 @@ data = yf.download(ticker1, interval = "1d", start=start, end=end)
 
 # assets
 assets = pd.DataFrame(columns=["asset_id","ticker", "name", "asset_type", "exchange", "currency"])
-new_row = pd.DataFrame({
-            "asset_id" : [asset_ids[ticker1]],
-            "ticker"   : [ticker1]
-                          })
-assets = pd.concat([assets, new_row], ignore_index=True)
+
+for ticker, asset_id in asset_ids.items():
+    new_row = pd.DataFrame({
+              "asset_id" : [asset_id],
+              "ticker"   : [ticker],
+              "name"     : [""],
+              "asset_type" : [""],
+              "exchange" : [""],
+              "currency" : [""],
+                             })
+    assets = pd.concat([assets, new_row], ignore_index=True)
+
+print(f"assets \n{assets}")
 
 # market_id
-market_data = data.copy()
-market_data.columns = market_data.columns.get_level_values(0)
-market_data.columns.name = None
-market_data = market_data.reset_index()
-market_data.insert(0, "asset_id", asset_ids[ticker1])
-market_data = market_data.rename(columns={
+mk_data = pd.DataFrame(columns=["asset_id", "timestamp", "open", "high", "low", "close", "volume"])
+for ticker, asset_id in asset_ids.items():
+    temp = data.copy()
+    temp = temp.xs(ticker, level="Ticker", axis=1)
+    temp.columns.name = None
+    temp = temp.reset_index()
+    temp.insert(0, "asset_id", asset_id)
+    temp = temp.rename(columns={
                         "Date": "timestamp",
                         "Open": "open",
                         "High": "high",
                         "Low": "low",
                         "Close": "close",
                         "Volume": "volume"})
-print(f"Market Data Head: \n{market_data.head()}")
+    mk_data = pd.concat([mk_data, temp], ignore_index=True)
+
+print(f"mk_data.head() \n{mk_data.head()}")
+print(f"mk_data.tail() \n{mk_data.tail()}")
 
 assets.to_csv("./assets_raw.csv", index=False)
-market_data.to_csv("./market_data_raw.csv", index=False)
+mk_data.to_csv("./market_data_raw.csv", index=False)
+
