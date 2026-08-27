@@ -1,6 +1,7 @@
 import os
 import psycopg
 from dotenv import load_dotenv
+import pandas as pd
 
 # load environment variables
 load_dotenv()
@@ -50,4 +51,17 @@ def ingest_market_data(raw_path):
                     while data := f.read(8192):
                         copy.write(data)
     
-    
+def select_table(table_name):
+    with psycopg.connect(
+            host = os.environ["PGHOST"],
+            port = os.environ["PGPORT"],
+            dbname = os.environ["PGDATABASE"],
+            user = os.environ["PGUSER"],
+            password = os.environ["PGPASSWORD"],
+    ) as conn:
+        query = "SELECT * from " + table_name + """
+                 WHERE asset_id = %s 
+                 ORDER BY timestamp;"""
+        table = pd.read_sql(query, conn, params=(2,))
+            
+    return table
